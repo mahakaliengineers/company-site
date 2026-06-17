@@ -1,0 +1,20 @@
+---
+deployment:
+  tasks:
+    # Build everything from repo root
+    - export REPO=/home/mahakal2/company-site
+    - cd $REPO
+
+    # Deploy frontend (portal) to public_html
+    - export DEPLOYPATH=/home/mahakal2/public_html/
+    - cd $REPO && /usr/local/bin/pnpm install --frozen-lockfile
+    - cd $REPO && /usr/local/bin/pnpm --filter portal build
+    - /bin/cp -r $REPO/artifacts/portal/dist/* $DEPLOYPATH
+
+    # Deploy backend (api-server)
+    - export APIPATH=/home/mahakal2/api-server/
+    - cd $REPO && /usr/local/bin/pnpm --filter api-server build
+    - /bin/cp -r $REPO/artifacts/api-server/dist $APIPATH
+    - /bin/cp $REPO/artifacts/api-server/package.json $APIPATH
+    - cd $APIPATH && /usr/local/bin/pnpm install --prod
+    - touch $APIPATH/tmp/restart.txt
